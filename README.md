@@ -4,7 +4,7 @@ A Django web app for keeping track of job applications — where you applied, wh
 
 ## Demo
 
-A short walkthrough of the project is here: [Project Demo (Google Drive)](https://drive.google.com/drive/folders/1c7hJ0nHFSX00mTpF2nY6rbpA59cKACer?usp=sharing)
+A short walkthrough of the project is here: [Project Demo (Google Drive)](https://drive.google.com/drive/folders/1W1O2KBybzXEsGSWUYzhVciEpBCT7wYRM?usp=drive_link)
 
 ## What it does
 
