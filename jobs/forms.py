@@ -1,5 +1,9 @@
 from django import forms
+from django.contrib.auth.forms import UserCreationForm
+from django.contrib.auth.models import User
+
 from .models import JobApplication
+
 
 class JobApplicationForm(forms.ModelForm):
     class Meta:
@@ -32,3 +36,11 @@ class JobApplicationForm(forms.ModelForm):
                 raise forms.ValidationError("Deadline cannot be earlier than the application date.")
 
         return cleaned_data
+
+
+class SignUpForm(UserCreationForm):
+    email = forms.EmailField(required=True)
+
+    class Meta:
+        model = User
+        fields = ['username', 'email', 'password1', 'password2']

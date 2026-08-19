@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.db import models
 
 
@@ -10,6 +11,11 @@ class JobApplication(models.Model):
         ('Rejected', 'Rejected'),
     ]
 
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name='applications',
+    )
     company_name = models.CharField(max_length=255)
     position = models.CharField(max_length=255)
     location = models.CharField(max_length=255)
