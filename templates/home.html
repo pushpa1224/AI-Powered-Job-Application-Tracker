@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+
+{% block title %}Home - Job Tracker{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col">
+        <h1 class="display-4 text-center">Dashboard</h1>
+        <p class="lead text-center">Track your job applications in one place.</p>
+    </div>
+</div>
+
+<div class="row text-center mb-5">
+    <div class="col-md-4 mb-3">
+        <div class="card bg-primary text-white h-100 shadow">
+            <div class="card-body d-flex flex-column justify-content-center">
+                <h5 class="card-title">Total Applications</h5>
+                <h2 class="display-3">{{ total_applications }}</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-8">
+        <div class="row">
+            <div class="col-sm-6 mb-3">
+                <div class="card bg-info text-white h-100 shadow">
+                    <div class="card-body">
+                        <h6 class="card-title">Applied</h6>
+                        <h3>{{ stats.Applied }}</h3>
+                    </div>
+                </div>
+            </div>
+            <div class="col-sm-6 mb-3">
+                <div class="card bg-warning text-dark h-100 shadow">
+                    <div class="card-body">
+                        <h6 class="card-title">Interview</h6>
+                        <h3>{{ stats.Interview }}</h3>
+                    </div>
+                </div>
+            </div>
+            <div class="col-sm-6 mb-3">
+                <div class="card bg-success text-white h-100 shadow">
+                    <div class="card-body">
+                        <h6 class="card-title">Offer / Accepted</h6>
+                        <h3>{{ stats.Offer|add:stats.Accepted }}</h3>
+                    </div>
+                </div>
+            </div>
+            <div class="col-sm-6 mb-3">
+                <div class="card bg-danger text-white h-100 shadow">
+                    <div class="card-body">
+                        <h6 class="card-title">Rejected</h6>
+                        <h3>{{ stats.Rejected }}</h3>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="text-center">
+    <a href="{% url 'jobs:create' %}" class="btn btn-lg btn-success shadow-sm">Add New Application</a>
+    <a href="{% url 'jobs:list' %}" class="btn btn-lg btn-outline-primary shadow-sm ms-2">View All Applications</a>
+</div>
+{% endblock %}

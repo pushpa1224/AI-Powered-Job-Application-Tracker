@@ -1,7 +1,30 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib import messages
+from django.db.models import Count
 from .models import JobApplication
 from .forms import JobApplicationForm
+
+def home_view(request):
+    total_applications = JobApplication.objects.count()
+    status_counts = JobApplication.objects.values('status').annotate(count=Count('status'))
+
+
+    stats = {
+        'Applied': 0,
+        'Interview': 0,
+        'Offer': 0,
+        'Accepted': 0,
+        'Rejected': 0,
+    }
+
+    for item in status_counts:
+        stats[item['status']] = item['count']
+
+    context = {
+        'total_applications': total_applications,
+        'stats': stats,
+    }
+    return render(request, 'home.html', context)
 
 def application_list_view(request):
     applications = JobApplication.objects.all().order_by('-created_at')
