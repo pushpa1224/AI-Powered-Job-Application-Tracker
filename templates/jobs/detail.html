@@ -1,0 +1,80 @@
+{% extends 'base.html' %}
+
+{% block title %}Application Details - Job Tracker{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card shadow">
+            <div class="card-header bg-info text-white d-flex justify-content-between align-items-center">
+                <h4 class="mb-0">Application Details</h4>
+                <span class="badge
+                    {% if application.status == 'Applied' %}bg-secondary
+                    {% elif application.status == 'Interview' %}bg-warning text-dark
+                    {% elif application.status == 'Offer' %}bg-success
+                    {% elif application.status == 'Accepted' %}bg-primary
+                    {% elif application.status == 'Rejected' %}bg-danger
+                    {% endif %} fs-6">
+                    {{ application.status }}
+                </span>
+            </div>
+            <div class="card-body">
+                <div class="row mb-3 border-bottom pb-2">
+                    <div class="col-sm-4 text-muted fw-bold">Company</div>
+                    <div class="col-sm-8 fs-5">{{ application.company_name }}</div>
+                </div>
+
+                <div class="row mb-3 border-bottom pb-2">
+                    <div class="col-sm-4 text-muted fw-bold">Position</div>
+                    <div class="col-sm-8">{{ application.position }}</div>
+                </div>
+
+                <div class="row mb-3 border-bottom pb-2">
+                    <div class="col-sm-4 text-muted fw-bold">Location</div>
+                    <div class="col-sm-8">{{ application.location }}</div>
+                </div>
+
+                <div class="row mb-3 border-bottom pb-2">
+                    <div class="col-sm-4 text-muted fw-bold">Salary</div>
+                    <div class="col-sm-8">{% if application.salary %}${{ application.salary }}{% else %}Not specified{% endif %}</div>
+                </div>
+
+                <div class="row mb-3 border-bottom pb-2">
+                    <div class="col-sm-4 text-muted fw-bold">Application Date</div>
+                    <div class="col-sm-8">{{ application.application_date|date:"F j, Y" }}</div>
+                </div>
+
+                <div class="row mb-3 border-bottom pb-2">
+                    <div class="col-sm-4 text-muted fw-bold">Deadline</div>
+                    <div class="col-sm-8">{{ application.deadline|date:"F j, Y" }}</div>
+                </div>
+
+                <div class="row mb-3 pb-2">
+                    <div class="col-sm-4 text-muted fw-bold">Notes</div>
+                    <div class="col-sm-8">
+                        {% if application.notes %}
+                            {{ application.notes|linebreaks }}
+                        {% else %}
+                            <em class="text-muted">No notes provided.</em>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="d-flex justify-content-between mt-4">
+                    <a href="{% url 'jobs:list' %}" class="btn btn-secondary">Back to List</a>
+                    <div class="btn-group">
+                        <a href="{% url 'jobs:update' application.id %}" class="btn btn-primary">Edit</a>
+                        <a href="{% url 'jobs:delete' application.id %}" class="btn btn-danger">Delete</a>
+                    </div>
+                </div>
+            </div>
+            <div class="card-footer text-muted small text-center">
+                Added on {{ application.created_at|date:"F j, Y g:i A" }}
+                {% if application.created_at != application.updated_at %}
+                &bull; Last updated {{ application.updated_at|date:"F j, Y g:i A" }}
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

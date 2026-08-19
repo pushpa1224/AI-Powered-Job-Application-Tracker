@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+
+{% block title %}All Applications - Job Tracker{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>All Job Applications</h2>
+    <a href="{% url 'jobs:create' %}" class="btn btn-primary">Add Application</a>
+</div>
+
+{% if applications %}
+<div class="table-responsive">
+    <table class="table table-hover table-striped align-middle shadow-sm">
+        <thead class="table-dark">
+            <tr>
+                <th>Company</th>
+                <th>Position</th>
+                <th>Location</th>
+                <th>Status</th>
+                <th>Application Date</th>
+                <th>Deadline</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for app in applications %}
+            <tr>
+                <td><strong>{{ app.company_name }}</strong></td>
+                <td>{{ app.position }}</td>
+                <td>{{ app.location }}</td>
+                <td>
+                    <span class="badge
+                        {% if app.status == 'Applied' %}bg-secondary
+                        {% elif app.status == 'Interview' %}bg-warning text-dark
+                        {% elif app.status == 'Offer' %}bg-success
+                        {% elif app.status == 'Accepted' %}bg-primary
+                        {% elif app.status == 'Rejected' %}bg-danger
+                        {% endif %}">
+                        {{ app.status }}
+                    </span>
+                </td>
+                <td>{{ app.application_date|date:"M d, Y" }}</td>
+                <td>{{ app.deadline|date:"M d, Y" }}</td>
+                <td>
+                    <div class="btn-group btn-group-sm" role="group">
+                        <a href="{% url 'jobs:detail' app.id %}" class="btn btn-outline-info">View</a>
+                        <a href="{% url 'jobs:update' app.id %}" class="btn btn-outline-primary">Edit</a>
+                        <a href="{% url 'jobs:delete' app.id %}" class="btn btn-outline-danger">Delete</a>
+                    </div>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="alert alert-info text-center py-5">
+    <h4>No job applications found</h4>
+    <p class="mb-0">You haven't added any job applications yet.</p>
+</div>
+{% endif %}
+{% endblock %}
