@@ -4,8 +4,8 @@ from django.contrib.auth.decorators import login_required
 from django.db.models import Count, Q
 from django.shortcuts import get_object_or_404, redirect, render
 
-from .forms import JobApplicationForm, SignUpForm
-from .models import JobApplication, Tag
+from .forms import InterviewForm, JobApplicationForm, SignUpForm
+from .models import Interview, JobApplication, Tag
 
 
 def register_view(request):
@@ -138,3 +138,48 @@ def application_delete_view(request, id):
 def application_detail_view(request, id):
     application = get_object_or_404(JobApplication, id=id, user=request.user)
     return render(request, 'jobs/detail.html', {'application': application})
+
+
+@login_required
+def interview_create_view(request, application_id):
+    application = get_object_or_404(JobApplication, id=application_id, user=request.user)
+    if request.method == 'POST':
+        form = InterviewForm(request.POST)
+        if form.is_valid():
+            interview = form.save(commit=False)
+            interview.application = application
+            interview.save()
+            messages.success(request, 'Interview added successfully!')
+            return redirect('jobs:detail', id=application.id)
+    else:
+        form = InterviewForm()
+
+    return render(request, 'jobs/interview_form.html', {'form': form, 'application': application})
+
+
+@login_required
+def interview_update_view(request, application_id, interview_id):
+    application = get_object_or_404(JobApplication, id=application_id, user=request.user)
+    interview = get_object_or_404(Interview, id=interview_id, application=application)
+    if request.method == 'POST':
+        form = InterviewForm(request.POST, instance=interview)
+        if form.is_valid():
+            form.save()
+            messages.success(request, 'Interview updated successfully!')
+            return redirect('jobs:detail', id=application.id)
+    else:
+        form = InterviewForm(instance=interview)
+
+    return render(request, 'jobs/interview_form.html', {'form': form, 'application': application})
+
+
+@login_required
+def interview_delete_view(request, application_id, interview_id):
+    application = get_object_or_404(JobApplication, id=application_id, user=request.user)
+    interview = get_object_or_404(Interview, id=interview_id, application=application)
+    if request.method == 'POST':
+        interview.delete()
+        messages.success(request, 'Interview deleted successfully!')
+        return redirect('jobs:detail', id=application.id)
+
+    return render(request, 'jobs/interview_confirm_delete.html', {'interview': interview, 'application': application})

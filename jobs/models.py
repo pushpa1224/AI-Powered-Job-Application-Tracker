@@ -42,3 +42,32 @@ class JobApplication(models.Model):
 
     def __str__(self):
         return f"{self.position} at {self.company_name}"
+
+
+class Interview(models.Model):
+    INTERVIEW_TYPE_CHOICES = [
+        ('Phone', 'Phone'),
+        ('Video', 'Video'),
+        ('Onsite', 'Onsite'),
+        ('Technical', 'Technical'),
+        ('HR', 'HR'),
+        ('Other', 'Other'),
+    ]
+
+    application = models.ForeignKey(
+        JobApplication,
+        on_delete=models.CASCADE,
+        related_name='interviews',
+    )
+    interview_date = models.DateTimeField()
+    interview_type = models.CharField(max_length=20, choices=INTERVIEW_TYPE_CHOICES, default='Video')
+    meeting_link = models.URLField(blank=True)
+    notes = models.TextField(blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ['interview_date']
+
+    def __str__(self):
+        return f"{self.interview_type} interview for {self.application} on {self.interview_date:%Y-%m-%d %H:%M}"

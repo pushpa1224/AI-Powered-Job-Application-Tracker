@@ -2,7 +2,7 @@ from django import forms
 from django.contrib.auth.forms import UserCreationForm
 from django.contrib.auth.models import User
 
-from .models import JobApplication
+from .models import Interview, JobApplication
 
 
 class JobApplicationForm(forms.ModelForm):
@@ -59,6 +59,20 @@ class JobApplicationForm(forms.ModelForm):
     def get_tag_names(self):
         raw = self.cleaned_data.get('tags_input', '')
         return [name.strip() for name in raw.split(',') if name.strip()]
+
+
+class InterviewForm(forms.ModelForm):
+    interview_date = forms.DateTimeField(
+        input_formats=['%Y-%m-%dT%H:%M', '%Y-%m-%d %H:%M', '%Y-%m-%d %H:%M:%S'],
+        widget=forms.DateTimeInput(attrs={'type': 'datetime-local'}, format='%Y-%m-%dT%H:%M'),
+    )
+
+    class Meta:
+        model = Interview
+        fields = ['interview_date', 'interview_type', 'meeting_link', 'notes']
+        widgets = {
+            'notes': forms.Textarea(attrs={'rows': 3}),
+        }
 
 
 class SignUpForm(UserCreationForm):
