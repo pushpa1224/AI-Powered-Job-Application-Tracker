@@ -109,7 +109,7 @@
             </div>
         </div>
 
-        <div class="card shadow mt-4 mb-4">
+        <div class="card shadow mt-4">
             <div class="card-header bg-secondary text-white d-flex justify-content-between align-items-center">
                 <h5 class="mb-0">Interviews</h5>
                 <a href="{% url 'jobs:interview_create' application.id %}" class="btn btn-sm btn-light">Add Interview</a>
@@ -153,6 +153,46 @@
                     </div>
                 {% else %}
                     <p class="text-muted mb-0">No interviews scheduled yet.</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="card shadow mt-4 mb-4">
+            <div class="card-header bg-dark text-white">
+                <h5 class="mb-0">AI Job Description Analyzer</h5>
+            </div>
+            <div class="card-body">
+                {% if application.ai_analysis %}
+                    <p><strong>Summary:</strong> {{ application.ai_analysis.summary }}</p>
+                    <p><strong>Required Experience:</strong> {{ application.ai_analysis.required_experience }}</p>
+                    <p><strong>Required Skills:</strong></p>
+                    <ul>
+                        {% for skill in application.ai_analysis.required_skills %}
+                            <li>{{ skill }}</li>
+                        {% endfor %}
+                    </ul>
+                    <p><strong>Important Technologies:</strong></p>
+                    <ul>
+                        {% for tech in application.ai_analysis.important_technologies %}
+                            <li>{{ tech }}</li>
+                        {% endfor %}
+                    </ul>
+                    <p><strong>Interview Preparation Suggestions:</strong></p>
+                    <ul>
+                        {% for tip in application.ai_analysis.interview_prep %}
+                            <li>{{ tip }}</li>
+                        {% endfor %}
+                    </ul>
+                    <form method="post" action="{% url 'jobs:analyze' application.id %}">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-outline-dark btn-sm">Re-analyze</button>
+                    </form>
+                {% else %}
+                    <p class="text-muted">Run an AI analysis of the job description to get a summary, required skills, experience, technologies, and interview prep tips.</p>
+                    <form method="post" action="{% url 'jobs:analyze' application.id %}">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-dark">Analyze with AI</button>
+                    </form>
                 {% endif %}
             </div>
         </div>

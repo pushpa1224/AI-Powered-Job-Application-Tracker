@@ -37,6 +37,7 @@ class JobApplication(models.Model):
     deadline = models.DateField()
     notes = models.TextField(blank=True, null=True)
     tags = models.ManyToManyField(Tag, blank=True, related_name='applications')
+    ai_analysis = models.JSONField(null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 

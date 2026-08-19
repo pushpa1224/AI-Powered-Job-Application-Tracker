@@ -4,6 +4,7 @@ from django.contrib.auth.decorators import login_required
 from django.db.models import Count, Q
 from django.shortcuts import get_object_or_404, redirect, render
 
+from . import ai
 from .forms import InterviewForm, JobApplicationForm, SignUpForm
 from .models import Interview, JobApplication, Tag
 
@@ -183,3 +184,21 @@ def interview_delete_view(request, application_id, interview_id):
         return redirect('jobs:detail', id=application.id)
 
     return render(request, 'jobs/interview_confirm_delete.html', {'interview': interview, 'application': application})
+
+
+@login_required
+def analyze_job_description_view(request, id):
+    application = get_object_or_404(JobApplication, id=id, user=request.user)
+    if request.method == 'POST':
+        if not application.job_description.strip():
+            messages.error(request, 'Add a job description before running the AI analysis.')
+        else:
+            result = ai.analyze_job_description(application.job_description)
+            if 'error' in result:
+                messages.error(request, result['error'])
+            else:
+                application.ai_analysis = result
+                application.save(update_fields=['ai_analysis', 'updated_at'])
+                messages.success(request, 'AI analysis complete.')
+
+    return redirect('jobs:detail', id=application.id)
