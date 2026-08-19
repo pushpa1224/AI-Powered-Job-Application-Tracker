@@ -23,8 +23,8 @@
                         <div class="mb-3">
                             <label for="{{ field.id_for_label }}" class="form-label fw-bold">{{ field.label }}</label>
 
-                            {% if field.name == 'notes' %}
-                                <textarea name="{{ field.name }}" id="{{ field.id_for_label }}" class="form-control {% if field.errors %}is-invalid{% endif %}" rows="4">{{ field.value|default_if_none:'' }}</textarea>
+                            {% if field.name == 'notes' or field.name == 'job_description' %}
+                                <textarea name="{{ field.name }}" id="{{ field.id_for_label }}" class="form-control {% if field.errors %}is-invalid{% endif %}" rows="{% if field.name == 'job_description' %}6{% else %}4{% endif %}">{{ field.value|default_if_none:'' }}</textarea>
                             {% elif field.name == 'status' %}
                                 <select name="{{ field.name }}" id="{{ field.id_for_label }}" class="form-select {% if field.errors %}is-invalid{% endif %}">
                                     {% for choice_value, choice_label in field.field.choices %}

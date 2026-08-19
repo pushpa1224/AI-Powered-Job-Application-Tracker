@@ -1,11 +1,11 @@
 from django.contrib import messages
 from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
-from django.db.models import Count
+from django.db.models import Count, Q
 from django.shortcuts import get_object_or_404, redirect, render
 
 from .forms import JobApplicationForm, SignUpForm
-from .models import JobApplication
+from .models import JobApplication, Tag
 
 
 def register_view(request):
@@ -52,8 +52,42 @@ def home_view(request):
 
 @login_required
 def application_list_view(request):
-    applications = JobApplication.objects.filter(user=request.user).order_by('-created_at')
-    return render(request, 'jobs/list.html', {'applications': applications})
+    applications = JobApplication.objects.filter(user=request.user)
+
+    query = request.GET.get('q', '').strip()
+    status = request.GET.get('status', '').strip()
+    location = request.GET.get('location', '').strip()
+    tag = request.GET.get('tag', '').strip()
+
+    if query:
+        applications = applications.filter(
+            Q(position__icontains=query) | Q(company_name__icontains=query)
+        )
+    if status:
+        applications = applications.filter(status=status)
+    if location:
+        applications = applications.filter(location__icontains=location)
+    if tag:
+        applications = applications.filter(tags__name=tag)
+
+    applications = applications.distinct().order_by('-created_at')
+
+    context = {
+        'applications': applications,
+        'query': query,
+        'selected_status': status,
+        'location': location,
+        'selected_tag': tag,
+        'status_choices': JobApplication.STATUS_CHOICES,
+        'all_tags': Tag.objects.filter(applications__user=request.user).distinct(),
+    }
+    return render(request, 'jobs/list.html', context)
+
+
+def _save_tags(application, form):
+    tag_names = form.get_tag_names()
+    tags = [Tag.objects.get_or_create(name=name)[0] for name in tag_names]
+    application.tags.set(tags)
 
 
 @login_required
@@ -64,6 +98,7 @@ def application_create_view(request):
             application = form.save(commit=False)
             application.user = request.user
             application.save()
+            _save_tags(application, form)
             messages.success(request, 'Job application added successfully!')
             return redirect('jobs:list')
     else:
@@ -78,7 +113,8 @@ def application_update_view(request, id):
     if request.method == 'POST':
         form = JobApplicationForm(request.POST, instance=application)
         if form.is_valid():
-            form.save()
+            application = form.save()
+            _save_tags(application, form)
             messages.success(request, 'Job application updated successfully!')
             return redirect('jobs:list')
     else:

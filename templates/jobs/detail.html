@@ -35,6 +35,17 @@
                 </div>
 
                 <div class="row mb-3 border-bottom pb-2">
+                    <div class="col-sm-4 text-muted fw-bold">Job URL</div>
+                    <div class="col-sm-8">
+                        {% if application.job_url %}
+                            <a href="{{ application.job_url }}" target="_blank" rel="noopener">{{ application.job_url }}</a>
+                        {% else %}
+                            <em class="text-muted">Not specified.</em>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="row mb-3 border-bottom pb-2">
                     <div class="col-sm-4 text-muted fw-bold">Salary</div>
                     <div class="col-sm-8">{% if application.salary %}${{ application.salary }}{% else %}Not specified{% endif %}</div>
                 </div>
@@ -47,6 +58,28 @@
                 <div class="row mb-3 border-bottom pb-2">
                     <div class="col-sm-4 text-muted fw-bold">Deadline</div>
                     <div class="col-sm-8">{{ application.deadline|date:"F j, Y" }}</div>
+                </div>
+
+                <div class="row mb-3 border-bottom pb-2">
+                    <div class="col-sm-4 text-muted fw-bold">Tags</div>
+                    <div class="col-sm-8">
+                        {% for tag in application.tags.all %}
+                            <span class="badge bg-secondary">{{ tag.name }}</span>
+                        {% empty %}
+                            <em class="text-muted">No tags.</em>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <div class="row mb-3 border-bottom pb-2">
+                    <div class="col-sm-4 text-muted fw-bold">Job Description</div>
+                    <div class="col-sm-8">
+                        {% if application.job_description %}
+                            {{ application.job_description|linebreaks }}
+                        {% else %}
+                            <em class="text-muted">No job description provided.</em>
+                        {% endif %}
+                    </div>
                 </div>
 
                 <div class="row mb-3 pb-2">

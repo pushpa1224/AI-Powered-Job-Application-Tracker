@@ -8,6 +8,35 @@
     <a href="{% url 'jobs:create' %}" class="btn btn-primary">Add Application</a>
 </div>
 
+<form method="get" class="row g-2 mb-4">
+    <div class="col-sm-4">
+        <input type="text" name="q" value="{{ query }}" class="form-control" placeholder="Search job title or company">
+    </div>
+    <div class="col-sm-2">
+        <select name="status" class="form-select">
+            <option value="">All Statuses</option>
+            {% for choice_value, choice_label in status_choices %}
+                <option value="{{ choice_value }}" {% if choice_value == selected_status %}selected{% endif %}>{{ choice_label }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="col-sm-2">
+        <input type="text" name="location" value="{{ location }}" class="form-control" placeholder="Location">
+    </div>
+    <div class="col-sm-2">
+        <select name="tag" class="form-select">
+            <option value="">All Tags</option>
+            {% for t in all_tags %}
+                <option value="{{ t.name }}" {% if t.name == selected_tag %}selected{% endif %}>{{ t.name }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="col-sm-2 d-flex gap-2">
+        <button type="submit" class="btn btn-outline-primary flex-grow-1">Filter</button>
+        <a href="{% url 'jobs:list' %}" class="btn btn-outline-secondary">Reset</a>
+    </div>
+</form>
+
 {% if applications %}
 <div class="table-responsive">
     <table class="table table-hover table-striped align-middle shadow-sm">
