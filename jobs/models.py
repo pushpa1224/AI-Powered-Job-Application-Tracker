@@ -14,10 +14,11 @@ class Tag(models.Model):
 
 class JobApplication(models.Model):
     STATUS_CHOICES = [
+        ('Wishlist', 'Wishlist'),
         ('Applied', 'Applied'),
+        ('Screening', 'Screening'),
         ('Interview', 'Interview'),
-        ('Offer', 'Offer'),
-        ('Accepted', 'Accepted'),
+        ('Selected', 'Selected'),
         ('Rejected', 'Rejected'),
     ]
 
@@ -32,7 +33,7 @@ class JobApplication(models.Model):
     job_url = models.URLField(blank=True)
     location = models.CharField(max_length=255)
     salary = models.DecimalField(max_digits=10, decimal_places=2, null=True, blank=True)
-    status = models.CharField(max_length=50, choices=STATUS_CHOICES, default='Applied')
+    status = models.CharField(max_length=50, choices=STATUS_CHOICES, default='Wishlist')
     application_date = models.DateField()
     deadline = models.DateField()
     notes = models.TextField(blank=True, null=True)

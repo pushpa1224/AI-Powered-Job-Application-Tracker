@@ -21,15 +21,31 @@
     </div>
     <div class="col-md-8">
         <div class="row">
-            <div class="col-sm-6 mb-3">
-                <div class="card bg-info text-white h-100 shadow">
+            <div class="col-sm-4 mb-3">
+                <div class="card bg-light text-dark h-100 shadow">
+                    <div class="card-body">
+                        <h6 class="card-title">Wishlist</h6>
+                        <h3>{{ stats.Wishlist }}</h3>
+                    </div>
+                </div>
+            </div>
+            <div class="col-sm-4 mb-3">
+                <div class="card bg-secondary text-white h-100 shadow">
                     <div class="card-body">
                         <h6 class="card-title">Applied</h6>
                         <h3>{{ stats.Applied }}</h3>
                     </div>
                 </div>
             </div>
-            <div class="col-sm-6 mb-3">
+            <div class="col-sm-4 mb-3">
+                <div class="card bg-info text-dark h-100 shadow">
+                    <div class="card-body">
+                        <h6 class="card-title">Screening</h6>
+                        <h3>{{ stats.Screening }}</h3>
+                    </div>
+                </div>
+            </div>
+            <div class="col-sm-4 mb-3">
                 <div class="card bg-warning text-dark h-100 shadow">
                     <div class="card-body">
                         <h6 class="card-title">Interview</h6>
@@ -37,21 +53,68 @@
                     </div>
                 </div>
             </div>
-            <div class="col-sm-6 mb-3">
+            <div class="col-sm-4 mb-3">
                 <div class="card bg-success text-white h-100 shadow">
                     <div class="card-body">
-                        <h6 class="card-title">Offer / Accepted</h6>
-                        <h3>{{ stats.Offer|add:stats.Accepted }}</h3>
+                        <h6 class="card-title">Selected</h6>
+                        <h3>{{ stats.Selected }}</h3>
                     </div>
                 </div>
             </div>
-            <div class="col-sm-6 mb-3">
+            <div class="col-sm-4 mb-3">
                 <div class="card bg-danger text-white h-100 shadow">
                     <div class="card-body">
                         <h6 class="card-title">Rejected</h6>
                         <h3>{{ stats.Rejected }}</h3>
                     </div>
                 </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-6 mb-3">
+        <div class="card h-100 shadow">
+            <div class="card-header">
+                <h5 class="mb-0">Recent Applications</h5>
+            </div>
+            <div class="card-body">
+                {% if recent_applications %}
+                    <ul class="list-group list-group-flush">
+                        {% for app in recent_applications %}
+                            <li class="list-group-item d-flex justify-content-between align-items-center">
+                                <a href="{% url 'jobs:detail' app.id %}">{{ app.position }} at {{ app.company_name }}</a>
+                                <span class="badge bg-secondary">{{ app.status }}</span>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    <p class="text-muted mb-0">No applications yet.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 mb-3">
+        <div class="card h-100 shadow">
+            <div class="card-header">
+                <h5 class="mb-0">Upcoming Interviews (next 7 days)</h5>
+            </div>
+            <div class="card-body">
+                {% if upcoming_interviews %}
+                    <ul class="list-group list-group-flush">
+                        {% for interview in upcoming_interviews %}
+                            <li class="list-group-item d-flex justify-content-between align-items-center">
+                                <a href="{% url 'jobs:detail' interview.application.id %}">
+                                    {{ interview.application.position }} at {{ interview.application.company_name }}
+                                </a>
+                                <span class="text-muted small">{{ interview.interview_date|date:"M j, g:i A" }}</span>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    <p class="text-muted mb-0">No interviews scheduled in the next 7 days.</p>
+                {% endif %}
             </div>
         </div>
     </div>

@@ -3,6 +3,7 @@ from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
 from django.db.models import Count, Q
 from django.shortcuts import get_object_or_404, redirect, render
+from django.utils import timezone
 
 from . import ai
 from .forms import InterviewForm, JobApplicationForm, SignUpForm
@@ -33,20 +34,24 @@ def home_view(request):
     total_applications = applications.count()
     status_counts = applications.values('status').annotate(count=Count('status'))
 
-    stats = {
-        'Applied': 0,
-        'Interview': 0,
-        'Offer': 0,
-        'Accepted': 0,
-        'Rejected': 0,
-    }
-
+    stats = {choice: 0 for choice, _ in JobApplication.STATUS_CHOICES}
     for item in status_counts:
         stats[item['status']] = item['count']
+
+    recent_applications = applications.order_by('-created_at')[:5]
+
+    now = timezone.now()
+    upcoming_interviews = Interview.objects.filter(
+        application__user=request.user,
+        interview_date__gte=now,
+        interview_date__lte=now + timezone.timedelta(days=7),
+    ).select_related('application').order_by('interview_date')
 
     context = {
         'total_applications': total_applications,
         'stats': stats,
+        'recent_applications': recent_applications,
+        'upcoming_interviews': upcoming_interviews,
     }
     return render(request, 'home.html', context)
 

@@ -9,10 +9,11 @@
             <div class="card-header bg-info text-white d-flex justify-content-between align-items-center">
                 <h4 class="mb-0">Application Details</h4>
                 <span class="badge
-                    {% if application.status == 'Applied' %}bg-secondary
+                    {% if application.status == 'Wishlist' %}bg-light text-dark
+                    {% elif application.status == 'Applied' %}bg-secondary
+                    {% elif application.status == 'Screening' %}bg-info text-dark
                     {% elif application.status == 'Interview' %}bg-warning text-dark
-                    {% elif application.status == 'Offer' %}bg-success
-                    {% elif application.status == 'Accepted' %}bg-primary
+                    {% elif application.status == 'Selected' %}bg-success
                     {% elif application.status == 'Rejected' %}bg-danger
                     {% endif %} fs-6">
                     {{ application.status }}
